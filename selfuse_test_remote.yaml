@@ -140,6 +140,12 @@ rule-providers:
     url: https://testingcf.jsdelivr.net/gh/DustinWin/ruleset_geodata@mihomo-ruleset/ads.mrs
     path: ./rule_set/ads.mrs
 
+  adobe-block:
+    <<: *RuleSet_classical
+    format: yaml
+    url: https://testingcf.jsdelivr.net/gh/ignaciocastro/a-dove-is-dumb@main/clash.yaml
+    path: ./rule_set/adobe-block.yaml
+
   media:
     <<: *RuleSet_domain_mrs
     url: https://testingcf.jsdelivr.net/gh/DustinWin/ruleset_geodata@mihomo-ruleset/media.mrs
@@ -230,6 +236,7 @@ rule-providers:
 rules:
   # 非 IP 类规则
   - RULE-SET,ads,REJECT
+  - RULE-SET,adobe-block,REJECT
   - RULE-SET,Steam下载,Steam下载
   - RULE-SET,ai,人工智能
   - RULE-SET,media,国外媒体
