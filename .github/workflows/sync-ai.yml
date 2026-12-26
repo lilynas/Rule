@@ -1,0 +1,48 @@
+name: Sync AI subscriptions
+
+on:
+  schedule:
+    - cron: '23 */4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/convert-ai.mjs'
+      - '.github/workflows/sync-ai.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-ai
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Download and convert upstream rules
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' \
+            --retry 3 --max-time 40 --max-filesize 1048576 \
+            'https://raw.githubusercontent.com/DustinWin/ruleset_geodata/refs/heads/mihomo-ruleset/ai.list' \
+            --output "$RUNNER_TEMP/ai.list"
+          node scripts/convert-ai.mjs "$RUNNER_TEMP/ai.list"
+
+      - name: Publish changed subscriptions
+        run: |
+          git add -- ai/smartdns.list ai/switchy.txt
+          if git diff --cached --quiet; then
+            echo "Subscriptions are up to date."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Sync AI rules from DustinWin/ruleset_geodata"
+          git push origin HEAD:main
